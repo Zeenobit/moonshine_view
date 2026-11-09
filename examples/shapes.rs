@@ -271,10 +271,9 @@ fn handle_shape_position_changed(
     mut transform: Query<&mut Transform>,
 ) {
     for (viewable, position) in shapes.iter() {
-        for view in viewable.views() {
-            let mut transform = transform.get_mut(view.entity()).unwrap();
-            *transform = position.into();
-        }
+        let view = viewable.view();
+        let mut transform = transform.get_mut(view.entity()).unwrap();
+        *transform = position.into();
     }
 }
 

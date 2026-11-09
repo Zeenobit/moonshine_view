@@ -100,7 +100,7 @@ impl<T: Kind> Relationship for ViewOf<T> {
 #[component(on_discard = <Self as RelationshipTarget>::on_discard)]
 #[component(on_despawn = <Self as RelationshipTarget>::on_despawn)]
 pub struct Viewable<T: Kind> {
-    views: InstanceVec<ViewOf<T>>,
+    view: Instance<ViewOf<T>>,
 }
 
 impl<T: Kind> Viewable<T> {
@@ -120,14 +120,8 @@ impl<T: Kind> Viewable<T> {
     }
 
     /// Returns the [`View`] [`Instance`] associated with this [`Viewable`].
-    #[deprecated]
     pub fn view(&self) -> Instance<ViewOf<T>> {
-        self.views[0]
-    }
-
-    /// Returns all [`View`] instances associated with this [`Viewable`].
-    pub fn views(&self) -> impl ExactSizeIterator<Item = Instance<ViewOf<T>>> + '_ {
-        self.views.iter().copied()
+        self.view
     }
 }
 
@@ -136,18 +130,18 @@ impl<T: Kind> RelationshipTarget for Viewable<T> {
 
     type Relationship = ViewOf<T>;
 
-    type Collection = InstanceVec<ViewOf<T>>;
+    type Collection = Instance<ViewOf<T>>;
 
     fn collection(&self) -> &Self::Collection {
-        &self.views
+        &self.view
     }
 
     fn collection_mut_risky(&mut self) -> &mut Self::Collection {
-        &mut self.views
+        &mut self.view
     }
 
     fn from_collection_risky(collection: Self::Collection) -> Self {
-        Self { views: collection }
+        Self { view: collection }
     }
 }
 

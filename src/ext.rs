@@ -7,20 +7,16 @@ use moonshine_object::prelude::*;
 
 /// A [`System`] which updates the [`Transform`] of a [`View<T>`] from its associated [`Viewable<T>`].
 pub fn push_transform<T: Kind>(
-    viewables: Query<InstanceRef<Viewable<T>>>,
-    mut transform_query: Query<&mut Transform>,
+    viewables: Query<(InstanceRef<Viewable<T>>, &Transform), Changed<Transform>>,
+    mut view_query: Query<&mut Transform, Without<Viewable<T>>>,
 ) {
-    for viewable in viewables.iter() {
-        let Ok(viewable_transform) = transform_query.get_mut(viewable.entity()) else {
+    for (viewable, viewable_transform) in viewables.iter() {
+        let view = viewable.view();
+        let Ok(mut view_transform) = view_query.get_mut(view.entity()) else {
             continue;
         };
-        if !viewable_transform.is_changed() {
-            continue;
-        }
-        let transform = *viewable_transform;
-        if let Ok(mut view_transform) = transform_query.get_mut(viewable.view().entity()) {
-            *view_transform = transform;
-        };
+
+        *view_transform = *viewable_transform;
     }
 }
 
@@ -37,7 +33,7 @@ pub fn push_hierarchy<T: Kind, P: Kind>(
             (Added<Viewable<T>>, With<ChildOf>),
         )>,
     >,
-    viewable: Query<&Viewable<T>>,
+    viewable: Query<InstanceRef<Viewable<T>>>,
     mut parents_removed: RemovedComponents<ChildOf>,
     parent_viewable: Query<&Viewable<P>>,
     mut commands: Commands,
@@ -49,8 +45,8 @@ pub fn push_hierarchy<T: Kind, P: Kind>(
         let Some(parent_viewable) = object.query_ancestors(&parent_viewable).next() else {
             continue;
         };
-        let child_view = viewable.view();
         let parent_view = parent_viewable.view();
+        let child_view = viewable.view();
         commands
             .entity(child_view.entity())
             .insert(ChildOf(parent_view.entity()));
@@ -60,8 +56,10 @@ pub fn push_hierarchy<T: Kind, P: Kind>(
         let Ok(viewable) = viewable.get(entity) else {
             continue;
         };
+
+        let child_view = viewable.view();
         commands
-            .entity(viewable.view().entity())
+            .entity(child_view.entity())
             .remove_parent_in_place();
     }
 }
