@@ -53,7 +53,7 @@ pub trait ViewableKind: Kind {
 /// A [`Component`] which represents a view of an [`Entity`] of the given [`ViewableKind`].
 ///
 /// A "view entity" is analogous to the View in the Model-View-Controller (MVC) pattern.
-#[derive(Component)]
+#[derive(Component, Clone)]
 #[require(Unload)]
 #[component(on_insert = <Self as Relationship>::on_insert)]
 #[component(on_discard = <Self as Relationship>::on_discard)]
@@ -96,7 +96,7 @@ impl<T: Kind> Relationship for ViewOf<T> {
 /// A [`Component`] which represents an [`Entity`] associated with a [`View`].
 ///
 /// A "viewable entity" is analogous to the Model in the Model-View-Controller (MVC) pattern.
-#[derive(Component)]
+#[derive(Component, Clone)]
 #[component(on_discard = <Self as RelationshipTarget>::on_discard)]
 #[component(on_despawn = <Self as RelationshipTarget>::on_despawn)]
 pub struct Viewable<T: Kind> {

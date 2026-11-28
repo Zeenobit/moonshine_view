@@ -27,7 +27,7 @@ fn main() {
         .run();
 }
 
-#[derive(Component, Default, Reflect)]
+#[derive(Component, Clone, Default, Reflect)]
 #[reflect(Component)]
 #[require(Position, Save)]
 struct Square;
@@ -39,18 +39,18 @@ fn build_square_view(
     mut commands: Commands,
 ) {
     let shape = query.get(event.entity).unwrap();
-    commands.spawn((
-        ViewOf(shape),
+    let view = ViewOf(shape);
+    commands.spawn_scene(bsn!{
+        ~view
         Gizmo {
-            handle: assets.square.clone(),
-            ..default()
-        },
-    ));
+            handle: {assets.square.clone()},
+        }
+    });
 
     info!("square view spawned for {shape}");
 }
 
-#[derive(Component, Default, Reflect)]
+#[derive(Component, Clone, Default, Reflect)]
 #[reflect(Component)]
 #[require(Position, Save)]
 struct Circle;
@@ -62,18 +62,18 @@ fn build_circle_view(
     mut commands: Commands,
 ) {
     let shape = query.get(event.entity).unwrap();
-    commands.spawn((
-        ViewOf(shape),
+    let view = ViewOf(shape);
+    commands.spawn_scene(bsn!{
+        ~view
         Gizmo {
-            handle: assets.circle.clone(),
-            ..default()
-        },
-    ));
+            handle: {assets.circle.clone()},
+        }
+    });
 
     info!("circle view spawned for {shape}");
 }
 
-#[derive(Component, Default, Reflect)]
+#[derive(Component, Clone, Default, Reflect)]
 #[reflect(Component)]
 #[require(Position, Save)]
 struct Special;
@@ -149,7 +149,7 @@ fn special_asset() -> GizmoAsset {
     asset
 }
 
-#[derive(Component, Default, Debug, Reflect)]
+#[derive(Component, Clone, Default, Debug, Reflect)]
 #[reflect(Component)]
 struct Position(pub Vec2);
 
@@ -172,6 +172,7 @@ impl From<&Position> for Transform {
     }
 }
 
+#[derive(Clone)]
 struct Shape;
 
 impl Kind for Shape {
@@ -205,8 +206,11 @@ fn setup(mut commands: Commands) {
     Press 'M' to Move all shapes to new random positions\n
     Hold 'Ctrl' to spawn a Special shape\n";
 
-    commands.spawn(Camera2d);
-    commands.spawn(Text::new(HELP_TEXT));
+    commands.spawn_scene_list(bsn_list!{
+        Camera2d
+        --
+        Text::new(HELP_TEXT)
+    });
 }
 
 fn handle_mouse(
@@ -218,18 +222,32 @@ fn handle_mouse(
         let position = Position::random_in_circle(Vec2::ZERO, 200.);
         info!("spawned a square at {}", position.0);
         if keyboard.pressed(KeyCode::ControlLeft) || keyboard.pressed(KeyCode::ControlRight) {
-            commands.spawn((Square, position, Special));
+            commands.spawn_scene(bsn!{
+                Square
+                position
+                Special
+            });
         } else {
-            commands.spawn((Square, position));
+            commands.spawn_scene(bsn!{
+                Square
+                position
+            });
         }
     }
     if mouse.just_pressed(MouseButton::Right) {
         let position = Position::random_in_circle(Vec2::ZERO, 200.);
         info!("spawned a circle at {}", position.0);
         if keyboard.pressed(KeyCode::ControlLeft) || keyboard.pressed(KeyCode::ControlRight) {
-            commands.spawn((Circle, position, Special));
+            commands.spawn_scene(bsn!{
+                Circle
+                position
+                Special
+            });
         } else {
-            commands.spawn((Circle, position));
+            commands.spawn_scene(bsn!{
+                Circle
+                position
+            });
         }
     }
 }
