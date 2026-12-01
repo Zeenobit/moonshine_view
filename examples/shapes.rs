@@ -39,9 +39,9 @@ fn build_square_view(
     mut commands: Commands,
 ) {
     let shape = query.get(event.entity).unwrap();
-    let view = ViewOf(shape);
+    let view_of = ViewOf(shape);
     commands.spawn_scene(bsn!{
-        ~view
+        ViewOf<Shape>(shape)
         Gizmo {
             handle: {assets.square.clone()},
         }
@@ -62,9 +62,8 @@ fn build_circle_view(
     mut commands: Commands,
 ) {
     let shape = query.get(event.entity).unwrap();
-    let view = ViewOf(shape);
     commands.spawn_scene(bsn!{
-        ~view
+        ViewOf<Shape>(shape)
         Gizmo {
             handle: {assets.circle.clone()},
         }
@@ -172,7 +171,7 @@ impl From<&Position> for Transform {
     }
 }
 
-#[derive(Clone)]
+#[derive(Default, Clone)]
 struct Shape;
 
 impl Kind for Shape {

@@ -8,7 +8,7 @@ use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use bevy_ecs::relationship::Relationship;
 use bevy_ecs::template::TemplateContext;
-use moonshine_kind::{prelude::*, InstanceVec};
+use moonshine_kind::{prelude::*, InstanceTemplate, InstanceVec};
 use moonshine_save::load::Unload;
 
 /// Common elements for the view system.
@@ -54,30 +54,11 @@ pub trait ViewableKind: Kind {
 /// A [`Component`] which represents a view of an [`Entity`] of the given [`ViewableKind`].
 ///
 /// A "view entity" is analogous to the View in the Model-View-Controller (MVC) pattern.
-#[derive(Component)]
+#[derive(Component, FromTemplate)]
 #[require(Unload)]
 #[component(on_insert = <Self as Relationship>::on_insert)]
 #[component(on_discard = <Self as Relationship>::on_discard)]
 pub struct ViewOf<T: Kind>(pub Instance<T>);
-
-impl<T: Kind> FromTemplate for ViewOf<T> {
-    type Template = ViewOfTemplate<T>;
-}
-
-/// A [`Template`] for [`ViewOf`]<T>.
-pub struct ViewOfTemplate<T: Kind>(pub Instance<T>);
-
-impl<T: Kind> Template for ViewOfTemplate<T> {
-    type Output = ViewOf<T>;
-
-    fn build_template(&self, context: &mut TemplateContext) -> Result<Self::Output> {
-        Ok(ViewOf(self.0))
-    }
-
-    fn clone_template(&self) -> Self {
-        Self(self.0)
-    }
-}
 
 #[deprecated]
 pub type View<T> = ViewOf<T>;
