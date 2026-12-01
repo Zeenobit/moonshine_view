@@ -7,7 +7,8 @@ use std::fmt::{self, Debug};
 use bevy_app::prelude::*;
 use bevy_ecs::prelude::*;
 use bevy_ecs::relationship::Relationship;
-use moonshine_kind::{prelude::*, InstanceVec};
+use bevy_ecs::template::TemplateContext;
+use moonshine_kind::{prelude::*, InstanceTemplate, InstanceVec};
 use moonshine_save::load::Unload;
 
 /// Common elements for the view system.
@@ -53,7 +54,7 @@ pub trait ViewableKind: Kind {
 /// A [`Component`] which represents a view of an [`Entity`] of the given [`ViewableKind`].
 ///
 /// A "view entity" is analogous to the View in the Model-View-Controller (MVC) pattern.
-#[derive(Component)]
+#[derive(Component, FromTemplate)]
 #[require(Unload)]
 #[component(on_insert = <Self as Relationship>::on_insert)]
 #[component(on_discard = <Self as Relationship>::on_discard)]

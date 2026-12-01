@@ -17,7 +17,7 @@ bevy_utils = "0.20"
 bevy_platform = "0.20"
 bevy_log = "0.20"
 bevy_transform = { version = "0.20", optional = true }
-moonshine-kind = { version = "0.6" }
+moonshine-kind = { git = "https://github.com/AwfulToTheEar/moonshine_kind.git" }
 moonshine-save = { version = "0.8" }
 moonshine-object = { version = "0.5", optional = true }
 
@@ -28,4 +28,4 @@ ext = ["bevy_transform", "moonshine-object"]
 [dev-dependencies]
 rand = "0.9"
 bevy = "0.20"
-moonshine-core = "0.7"
+moonshine-core = { git = "https://github.com/AwfulToTheEar/moonshine_core.git" }
