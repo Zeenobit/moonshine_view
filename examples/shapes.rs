@@ -39,7 +39,6 @@ fn build_square_view(
     mut commands: Commands,
 ) {
     let shape = query.get(event.entity).unwrap();
-    let view_of = ViewOf(shape);
     commands.spawn_scene(bsn!{
         ViewOf<Shape>(shape)
         Gizmo {
